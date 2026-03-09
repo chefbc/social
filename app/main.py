@@ -14,12 +14,16 @@ async def lifespan(app: FastAPI):
     yield
     logger.info("Shutting down...")
 
+from app.api import trends
+
 app = FastAPI(
     title="Social Media Automation Hub",
     description="Automating trend discovery, content generation, and multi-platform posting.",
     version="0.1.0",
     lifespan=lifespan
 )
+
+app.include_router(trends.router)
 
 @app.get("/health", tags=["system"])
 async def health_check():
