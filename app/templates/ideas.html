@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Automation Hub - Idea List</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .idea-card { margin-bottom: 20px; }
+        .status-badge { font-size: 0.8rem; }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Idea List</h1>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addIdeaModal">Add New Idea</button>
+        </div>
+
+        <div id="idea-list" class="row">
+            <!-- Ideas will be loaded here via JS -->
+        </div>
+    </div>
+
+    <!-- Modal for adding ideas -->
+    <div class="modal fade" id="addIdeaModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Idea</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addIdeaForm">
+                        <div class="mb-3">
+                            <label class="form-label">Title</label>
+                            <input type="text" id="ideaTitle" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea id="ideaDescription" class="form-control" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success">Save Idea</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadIdeas() {
+            const response = await fetch('/ideas/');
+            const ideas = await response.json();
+            const list = document.getElementById('idea-list');
+            list.innerHTML = '';
+            ideas.forEach(idea => {
+                list.innerHTML += `
+                    <div class="col-md-4 idea-card">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">${idea.title}</h5>
+                                <p class="card-text text-muted">${idea.description}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-secondary status-badge">${idea.status}</span>
+                                    <button class="btn btn-sm btn-outline-success" onclick="approveIdea(${idea.id})">Approve</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function approveIdea(id) {
+            await fetch(`/ideas/${id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'approved' })
+            });
+            loadIdeas();
+        }
+
+        document.getElementById('addIdeaForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('ideaTitle').value;
+            const description = document.getElementById('ideaDescription').value;
+            await fetch('/ideas/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, description })
+            });
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addIdeaModal'));
+            modal.hide();
+            loadIdeas();
+        };
+
+        loadIdeas();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
