@@ -18,7 +18,7 @@ async def lifespan(app: FastAPI):
     yield
     logger.info("Shutting down...")
 
-from app.api import trends, ideas
+from app.api import trends, ideas, content
 
 app = FastAPI(
     title="Social Media Automation Hub",
@@ -29,6 +29,7 @@ app = FastAPI(
 
 app.include_router(trends.router)
 app.include_router(ideas.router)
+app.include_router(content.router)
 
 @app.get("/dashboard", tags=["ui"])
 async def dashboard(request: Request):
